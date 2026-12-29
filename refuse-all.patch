@@ -1,0 +1,26 @@
+diff --git a/blood/main.blood b/blood/main.blood
+index 971dc31..9c4b3cc 100644
+--- a/blood/main.blood
++++ b/blood/main.blood
+@@ -6,7 +6,7 @@ pub struct Purchase { pub paid: u64, pub refunded: u64 }
+ pub fn Purchase.pay(mut p: Purchase, gold: u64) { p.paid += gold }
+ 
+ pub fn Purchase.refund(mut p: Purchase, gold: u64) -> bool {
+-    if gold > p.paid { return false }
++    if gold > 0 { return false }
+     p.refunded += gold
+     true
+ }
+diff --git a/rust/src/lib.rs b/rust/src/lib.rs
+index 5f62d51..b3fbb89 100644
+--- a/rust/src/lib.rs
++++ b/rust/src/lib.rs
+@@ -10,7 +10,7 @@ impl Purchase {
+     }
+ 
+     pub fn refund(&mut self, gold: u64) -> bool {
+-        if gold > self.paid {
++        if gold > 0 {
+             return false;
+         }
+         self.refunded += gold;

@@ -1,0 +1,8 @@
+query-v2 test scope=workspace
+shop.follows the rules (depth 0, Direct) native
+  fail cases=1: main.blood:106: [Act.Pay { gold: 1 }, Act.Refund { gold: 1 }]
+blood failure: assert failed in verify:verify.Proof.assert_proved (.blood/pkgs/verify/assert.blood:64)
+expected proved, got violated shop refund conform.refused: shop and its code disagree on refund: conform.refused
+
+  rerun: blood test 'shop.follows the rules' --engine native
+listed=0 picked=3 executed=3 passed=2 failed=1 skipped=0 refused=0

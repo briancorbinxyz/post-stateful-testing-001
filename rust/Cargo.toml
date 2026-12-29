@@ -1,0 +1,10 @@
+[package]
+name = "refunds"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+# omnistatewise is new in 1.4.0, which isn't out yet: once it is, this becomes proptastic = "1.4"
+proptastic = { git = "https://github.com/proptastic/proptastic-rs", rev = "edd2dbb" }
+serde = { version = "1", features = ["derive"] }

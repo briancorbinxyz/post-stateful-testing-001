@@ -1,0 +1,165 @@
+running 7 tests
+test every_state ... 
+thread 'every_state' (27222) panicked at tests/refunds.rs:63:10:
+invariant "never refund more than was paid" broke after step 3: refund(1)
+
+every_state failed after 78 tries (seed 0x66ccd6b122f436d9)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← Purchase { paid: 1, refunded: 2 }
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  failed at:
+    tests/refunds.rs:21:16
+  rerun:
+    PROPTASTIC_SEED=0x66ccd6b122f436d9 cargo test -p refunds --test refunds -- --exact every_state
+  saved:
+    target/proptastic/events/refunds__refunds_every_state-c0dc69c9.json
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test follows_the_rules ... 
+thread 'follows_the_rules' (27223) panicked at tests/refunds.rs:115:37:
+assertion `left == right` failed: shop, then rules
+  left: true
+ right: false
+step 3 failed: refund(1)
+
+follows_the_rules failed after 12 tries (seed 0xe1ba96e06fa778c8)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← (Purchase { paid: 1, refunded: 2 }, Rules { left: 0 })
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  failed at:
+    tests/refunds.rs:108:13
+  rerun:
+    PROPTASTIC_SEED=0xe1ba96e06fa778c8 cargo test -p refunds --test refunds -- --exact follows_the_rules
+  saved:
+    target/proptastic/events/refunds__refunds_follows_the_rules-d8a1ef04.json
+FAILED
+test follows_the_rules_in_every_state ... 
+thread 'follows_the_rules_in_every_state' (27224) panicked at tests/refunds.rs:122:10:
+assertion `left == right` failed: shop, then rules
+  left: true
+ right: false
+step 3 failed: refund(1)
+
+follows_the_rules_in_every_state failed after 78 tries (seed 0x71d77581a30de321)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← (Purchase { paid: 1, refunded: 2 }, Rules { left: 0 })
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  failed at:
+    tests/refunds.rs:108:13
+  rerun:
+    PROPTASTIC_SEED=0x71d77581a30de321 cargo test -p refunds --test refunds -- --exact follows_the_rules_in_every_state
+  saved:
+    target/proptastic/events/refunds__refunds_follows_the_rules_in_every_state-f25d1fd9.json
+FAILED
+test follows_the_spec ... 
+thread 'follows_the_spec' (27228) panicked at tests/refunds.rs:68:22:
+does not follow spec Shop sha256:0cb7f365 (TLA+)
+step 3 is not one spec Shop allows: refund(1)
+  allowed nothing: the spec has no such step here
+  did     paid = 1, refunded = 2
+  changed refunded 1 → 2
+  invariants NeverMoreThanPaid not checked: set PROPTASTIC_TLC to TLC's tla2tools.jar
+
+follows_the_spec failed after 1 try (seed 0x9192f6c49c6252ea)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← Purchase { paid: 1, refunded: 2 }
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  rerun:
+    PROPTASTIC_SEED=0x9192f6c49c6252ea cargo test -p refunds --test refunds -- --exact follows_the_spec
+  saved:
+    target/proptastic/events/refunds__refunds_follows_the_spec-103f39dc.json
+FAILED
+test follows_the_spec_in_every_state ... 
+thread 'follows_the_spec_in_every_state' (27232) panicked at tests/refunds.rs:75:10:
+does not follow spec Shop sha256:0cb7f365 (TLA+)
+step 3 is not one spec Shop allows: refund(1)
+  allowed nothing: the spec has no such step here
+  did     paid = 1, refunded = 2
+  changed refunded 1 → 2
+  invariants NeverMoreThanPaid not checked: set PROPTASTIC_TLC to TLC's tla2tools.jar
+
+follows_the_spec_in_every_state failed after 78 tries (seed 0xfe5ebd834dbb9868)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← Purchase { paid: 1, refunded: 2 }
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  rerun:
+    PROPTASTIC_SEED=0xfe5ebd834dbb9868 cargo test -p refunds --test refunds -- --exact follows_the_spec_in_every_state
+  saved:
+    target/proptastic/events/refunds__refunds_follows_the_spec_in_every_state-28fe5ade.json
+FAILED
+test one_refund ... ok
+test random_steps ... 
+thread 'random_steps' (27236) panicked at tests/refunds.rs:56:31:
+invariant "never refund more than was paid" broke after step 3: refund(1)
+
+random_steps failed after 10 tries (seed 0x51f96b3252f706ed)
+  shrunk steps:
+    1. pay(1)
+    2. refund(1)
+    3. refund(1)    ← Purchase { paid: 1, refunded: 2 }
+  pin it:
+    .example([
+        proptastic::step("pay", 1_u64),
+        proptastic::step("refund", 1_u64),
+        proptastic::step("refund", 1_u64),
+    ])
+    // typed pins come from #[step_builder]
+  failed at:
+    tests/refunds.rs:21:16
+  rerun:
+    PROPTASTIC_SEED=0x51f96b3252f706ed cargo test -p refunds --test refunds -- --exact random_steps
+  saved:
+    target/proptastic/events/refunds__refunds_random_steps-e8e400a9.json
+FAILED
+
+failures:
+
+failures:
+    every_state
+    follows_the_rules
+    follows_the_rules_in_every_state
+    follows_the_spec
+    follows_the_spec_in_every_state
+    random_steps
+
+test result: FAILED. 1 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s

@@ -1,0 +1,108 @@
+namespace shop
+
+@derive(Eq, Hash, Copy)
+pub struct Purchase { pub paid: u64, pub refunded: u64 }
+
+pub fn Purchase.pay(mut p: Purchase, gold: u64) { p.paid += gold }
+
+pub fn Purchase.refund(mut p: Purchase, gold: u64) -> bool {
+    if gold > p.paid { return false }
+    p.refunded += gold
+    true
+}
+
+@derive(Eq, Hash, Copy, Show)
+pub enum Act { Pay { gold: u64 }, Refund { gold: u64 } }
+
+@derive(Copy)
+pub struct Shop { pub most: u64 }
+
+impl verify.Model<Purchase, Act> for Shop {
+    fn init(_m: Self, mut out: Vec<Purchase>) { out.push(Purchase { paid: 0, refunded: 0 }) }
+    fn actions(m: Self, s: Purchase, mut out: Vec<Act>) {
+        for gold in 1..=m.most {
+            if s.paid + gold <= m.most * 4 { out.push(Act.Pay { gold }) }
+            out.push(Act.Refund { gold })
+        }
+    }
+    fn step(_m: Self, s: Purchase, a: Act) -> Option<Purchase> {
+        let next = s
+        match a {
+            Act.Pay { gold } => next.pay(gold),
+            Act.Refund { gold } => { let _ = next.refund(gold) },
+        }
+        .Some(next)
+    }
+    fn check(_m: Self, s: Purchase, mut broken: Vec<verify.FailureId>) {
+        if s.refunded > s.paid {
+            broken.push(verify.FailureId.invariant("shop", .Custom("never refund more than was paid")))
+        }
+    }
+}
+
+impl verify.Named<Act> for Shop {
+    fn action_name(_m: Self, a: Act) -> str {
+        match a { .Pay { .. } => "pay", .Refund { .. } => "refund" }
+    }
+}
+
+test "random steps" {
+    verify.spec<Shop, Purchase, Act>(Shop { most: 100 }).campaign(.{ name: "shop" })
+}
+
+test "every step" {
+    let proof = verify.spec<Shop, Purchase, Act>(Shop { most: 100 }).try_explore(.{ name: "shop" }).verdict
+    if proof is .Violated { witness: .Trace { steps, .. }, .. } { let _ = dbg(steps.clone()) }
+    proof.assert_proved()
+}
+
+/// The shop as it should be, written without the shop's own code.
+@derive(Copy)
+pub struct Rules { pub most: u64 }
+
+impl verify.Model<Purchase, Act> for Rules {
+    fn init(_m: Self, mut out: Vec<Purchase>) { out.push(Purchase { paid: 0, refunded: 0 }) }
+    fn actions(m: Self, s: Purchase, mut out: Vec<Act>) {
+        for gold in 1..=m.most {
+            if s.paid + gold <= m.most * 4 { out.push(Act.Pay { gold }) }
+            out.push(Act.Refund { gold })
+        }
+    }
+    fn step(_m: Self, s: Purchase, a: Act) -> Option<Purchase> {
+        match a {
+            Act.Pay { gold } => .Some(Purchase { paid: s.paid + gold, refunded: s.refunded }),
+            Act.Refund { gold } => if s.refunded + gold <= s.paid {
+                .Some(Purchase { paid: s.paid, refunded: s.refunded + gold })
+            } else { .None },
+        }
+    }
+}
+
+impl verify.Named<Act> for Rules {
+    fn action_name(_m: Self, a: Act) -> str {
+        match a { .Pay { .. } => "pay", .Refund { .. } => "refund" }
+    }
+}
+
+/// The real shop, driven step by step beside the rules.
+pub struct Counter { pub purchase: Purchase }
+
+impl verify.Sut<Purchase, Act> for Counter {
+    fn reset(mut sut: Self) { sut.purchase = Purchase { paid: 0, refunded: 0 } }
+    fn apply(mut sut: Self, a: Act) fails { verify.Refused } {
+        match a {
+            Act.Pay { gold } => sut.purchase.pay(gold),
+            Act.Refund { gold } => if !sut.purchase.refund(gold) { fail verify.Refused {} },
+        }
+    }
+    fn observe(sut: Self) -> Purchase { sut.purchase }
+}
+
+test "follows the rules" {
+    let rules = verify.spec<Rules, Purchase, Act>(Rules { most: 5 })
+    let space = rules.explore(.{ name: "rules" })
+    let counter = Counter { purchase: Purchase { paid: 0, refunded: 0 } }
+    let proof = rules.try_conform(space, mut counter, .{ name: "shop" })
+    if proof is .Violated { witness: .Edge { steps, .. }, .. } { let _ = dbg(steps.clone()) }
+    proof.assert_proved()
+}

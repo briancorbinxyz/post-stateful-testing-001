@@ -1,0 +1,21 @@
+query-v2 test scope=workspace
+shop.every step (depth 0, Direct) native
+  fail cases=1: main.blood:55: [Act.Pay { gold: 1 }, Act.Refund { gold: 1 }, Act.Refund { gold: 1 }]
+blood failure: assert failed in verify:verify.Proof.assert_proved (.blood/pkgs/verify/assert.blood:64)
+expected proved, got violated shop shop custom:never refund more than was paid: shop breaks shop custom:never refund more than was paid after 3 steps
+
+  rerun: blood test 'shop.every step' --engine native
+shop.follows the rules (depth 0, Direct) native
+  fail cases=1: main.blood:106: [Act.Pay { gold: 1 }, Act.Refund { gold: 1 }, Act.Refund { gold: 1 }]
+blood failure: assert failed in verify:verify.Proof.assert_proved (.blood/pkgs/verify/assert.blood:64)
+expected proved, got violated shop refund conform.accepted: shop and its code disagree on refund: conform.accepted
+
+  rerun: blood test 'shop.follows the rules' --engine native
+shop.random steps (depth 0, Direct) native
+  fail cases=1: blood failure: assert failed in verify:verify.Proof.assert_ok (.blood/pkgs/verify/assert.blood:55)
+expected proved or sampled, got violated shop shop custom:never refund more than was paid: shop breaks shop custom:never refund more than was paid after 3 steps (trial_seed 13830413928045401970, campaign_seed 1)
+  replay token: bt1_4_shop_13830413928045401970_3_42_1_43
+
+
+  rerun: blood test 'shop.random steps' --engine native
+listed=0 picked=3 executed=3 passed=0 failed=3 skipped=0 refused=0

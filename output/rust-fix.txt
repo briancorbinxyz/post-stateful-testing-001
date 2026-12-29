@@ -1,0 +1,17 @@
+running 7 tests
+test every_state ... every_state passed in every state: 231, the furthest 8 steps in
+ok
+test follows_the_rules ... ok
+test follows_the_rules_in_every_state ... follows_the_rules_in_every_state passed in every state: 231, the furthest 8 steps in
+ok
+test follows_the_spec ... followed spec Shop sha256:0cb7f365 on 1,000 runs (TLC: 1,721 states, 2,109 of 13,085 edges reached) · actions Pay 2,694 · Refund 1,365 · left the model 0%
+  how sure: 0 of 1,000 runs failed, so under 0.3% of runs drawn this way fail it (95% confidence)
+       why: https://docs.proptastic.io/concepts/how-sure-is-a-pass/
+ok
+test follows_the_spec_in_every_state ... follows_the_spec_in_every_state passed in every state: 231, the furthest 8 steps in
+followed spec Shop sha256:0cb7f365 on 23,112 runs (TLC: 1,721 states, 13,085 of 13,085 edges reached) · actions Pay 86,325 · Refund 57,200 · left the model 0%
+ok
+test one_refund ... ok
+test random_steps ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.79s
